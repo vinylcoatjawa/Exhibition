@@ -32,42 +32,48 @@ class AExhibitionCharacter : public ACharacter
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputMappingContext* DefaultMappingContext;
 
-	/** Jump Input Action */
+	/** Input Actions */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* JumpAction;
-
-	/** Move Input Action */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* MoveAction;
-
-	/** Look Input Action */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* LookAction;
 
 public:
 	AExhibitionCharacter();
-	
+
+	virtual void Tick(float DeltaTime) override;
 
 protected:
-
-	/** Called for movement input */
-	void Move(const FInputActionValue& Value);
-
-	/** Called for looking input */
-	void Look(const FInputActionValue& Value);
-			
-
-protected:
-	// APawn interface
+	virtual void BeginPlay() override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-	
-	// To add mapping context
-	virtual void BeginPlay();
+	void Move(const FInputActionValue& Value);
+	void Look(const FInputActionValue& Value);
+
+	/** ---- Camera Lerp State ---- */
+	bool bIsCameraLerpingToPopup = false;
+	bool bIsCameraLerpingBack = false;
+	float CameraLerpAlpha = 0.0f;
+
+	// Current lerp start values (updated on each lerp begin)
+	FRotator CameraOriginalBoomRotation;
+	float    CameraOriginalBoomArmLength = 0.f;
+	FVector  CameraOriginalBoomSocketOffset = FVector::ZeroVector;
+
+	// Lerp target values
+	FRotator CameraTargetBoomRotation;
+	float    CameraTargetBoomArmLength = 0.f;
+	FVector  CameraTargetBoomSocketOffset = FVector::ZeroVector;
+
+	// For lerping *back* to gameplay
+	FRotator CachedGameplayBoomRotation;
+	float    CachedGameplayBoomArmLength = 0.f;
+	FVector  CachedGameplayBoomSocketOffset = FVector::ZeroVector;
+
 
 public:
-	/** Returns CameraBoom subobject **/
-	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
-	/** Returns FollowCamera subobject **/
-	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+	// Camera control functions
+	void StartCameraLerpToPopup();
+	void StartCameraLerpBackToGameplay();
 };
-

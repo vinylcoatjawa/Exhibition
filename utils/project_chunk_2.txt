@@ -1,0 +1,419 @@
+Class_name: InteractableBase
+header:
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "Components/BillboardComponent.h"
+#include "InteractableBase.generated.h"
+
+
+
+
+
+class UBoxComponent;
+class UStaticMeshComponent;
+class UWidgetComponent;
+class UInteractWidgetBase;
+class UUIBase;
+
+UCLASS()
+class EXHIBITION_API AInteractableBase : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	AInteractableBase();
+
+	UFUNCTION() void ApplyVisitedVisual(bool bVisited);
+
+	UFUNCTION(BlueprintCallable, Category="Interactable")
+	float GetStationRadius2D() const;
+
+protected:
+
+	void SetGlobalHUDVisibility(bool bVisible);
+	UFUNCTION() void HandlePopupClosed();
+	
+	virtual void BeginPlay() override;
+
+	virtual void OnConstruction(const FTransform& Transform) override;
+
+	/** Mesh for the interactable object */
+	//UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Interactable")
+	//UStaticMeshComponent* MeshComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Interactable")
+	UBillboardComponent* LogoComponent;
+	
+	/** Trigger box to detect player proximity */
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Interactable")
+	UBoxComponent* TriggerBox;
+
+	/** In-world floating text label (optional) */
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Interactable")
+	UWidgetComponent* FloatingTextWidget;
+
+	/** The class to use for the popup UI */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Interactable|UI")
+	TSubclassOf<UInteractWidgetBase> InteractWidgetClass;
+	
+
+	UPROPERTY(EditInstanceOnly, Category="Interactable")
+	FName StationId = NAME_None;
+
+	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Interactable|Visual")
+	UTexture2D* UnvisitedLogo = nullptr;
+
+	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Interactable|Visual")
+	UTexture2D* VisitedLogo = nullptr;
+	
+	UPROPERTY(EditInstanceOnly, Category="Interactable|Content", meta=(MultiLine="true"))
+	FText PromptText;
+
+	UPROPERTY(EditInstanceOnly, Category="Interactable|Content")
+	bool bYesIsCorrect = true;
+
+	UPROPERTY(EditInstanceOnly, Category="Interactable|Content", meta=(MultiLine="true"))
+	FText ResultTextAfterAnswer;
+
+	UPROPERTY(EditInstanceOnly, Category="Interactable|Content")
+	UTexture2D* QRTexture = nullptr;
+
+
+	
+
+	/** The spawned popup widget instance (lives while UI is up) */
+	UPROPERTY()
+	UInteractWidgetBase* PopupWidgetInstance = nullptr;
+
+	UFUNCTION()
+	void HandleAnswered(bool bCorrect);
+	
+	UFUNCTION()
+	void OnOverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult & SweepResult);
+
+	UFUNCTION()
+	void OnOverlapEnd(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
+};
+
+cpp:
+#include "InteractableBase.h"
+#include "Components/BoxComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/WidgetComponent.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "ExhibitionCharacter.h"
+#include "InteractWidgetBase.h"
+#include "Components/BillboardComponent.h"
+#include "ExhibitionGameInstance.h"
+#include "Blueprint/WidgetBlueprintLibrary.h"
+#include "UIBase.h"
+#include "Kismet/GameplayStatics.h"
+
+void AInteractableBase::OnConstruction(const FTransform& Transform)
+{
+    Super::OnConstruction(Transform);
+    ApplyVisitedVisual(false); // show Unvisited art in-editor
+}
+
+
+float AInteractableBase::GetStationRadius2D() const
+{
+    if (TriggerBox)
+    {
+        const FVector Ext = TriggerBox->GetScaledBoxExtent();
+        return FMath::Sqrt(Ext.X * Ext.X + Ext.Y * Ext.Y); // 2D circumscribed radius
+    }
+    // Fallback if no trigger: use actor bounds
+    FVector Origin, Extent;
+    GetActorBounds(false, Origin, Extent, true);
+    return FMath::Sqrt(Extent.X * Extent.X + Extent.Y * Extent.Y);
+}
+
+AInteractableBase::AInteractableBase()
+{
+    PrimaryActorTick.bCanEverTick = false;
+
+    LogoComponent = CreateDefaultSubobject<UBillboardComponent>(TEXT("LogoComponent"));
+    RootComponent = LogoComponent;
+
+    TriggerBox = CreateDefaultSubobject<UBoxComponent>(TEXT("TriggerBox"));
+    TriggerBox->SetupAttachment(RootComponent);
+    TriggerBox->SetBoxExtent(FVector(100.f, 100.f, 100.f));
+    TriggerBox->SetCollisionProfileName(TEXT("Trigger"));
+}
+
+void AInteractableBase::BeginPlay()
+{
+    Super::BeginPlay();
+
+    TriggerBox->OnComponentBeginOverlap.AddDynamic(this, &AInteractableBase::OnOverlapBegin);
+    TriggerBox->OnComponentEndOverlap.AddDynamic(this, &AInteractableBase::OnOverlapEnd);
+
+    const FName EffectiveId = StationId.IsNone() ? FName(*GetName()) : StationId;
+
+    bool bVisited = false;
+    if (auto* GI = GetWorld()->GetGameInstance<UExhibitionGameInstance>())
+    {
+        bVisited = GI->HasVisited(EffectiveId);
+    }
+
+    ApplyVisitedVisual(bVisited); // sets VisitedLogo or UnvisitedLogo
+}
+
+
+
+void AInteractableBase::OnOverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult & SweepResult)
+{
+    if (LogoComponent)               // your UBillboardComponent root
+    {
+        LogoComponent->SetHiddenInGame(true, true);   // HIDE logo while popup is up
+    }
+
+    
+
+    ApplyVisitedVisual(true);
+
+    const FName EffectiveId = StationId.IsNone() ? FName(*GetName()) : StationId;
+
+    if (auto* GI = GetWorld()->GetGameInstance<UExhibitionGameInstance>()) {
+        GI->MarkVisited(EffectiveId);
+        UE_LOG(LogTemp, Log, TEXT("[Visited] %s"), *EffectiveId.ToString()); // quick test signal
+    }
+
+    if (FloatingTextWidget)
+    {
+        FloatingTextWidget->SetVisibility(false);
+    }
+    if (!PopupWidgetInstance && InteractWidgetClass)
+    {
+        PopupWidgetInstance = CreateWidget<UInteractWidgetBase>(GetWorld(), InteractWidgetClass);
+        if (PopupWidgetInstance)
+        {
+            // push per-instance config into the widget
+            PopupWidgetInstance->QuestionText          = PromptText;
+            PopupWidgetInstance->bYesIsCorrect         = bYesIsCorrect;
+            PopupWidgetInstance->ResultTextAfterAnswer = ResultTextAfterAnswer;
+            PopupWidgetInstance->QRTexture             = QRTexture;
+
+            PopupWidgetInstance->OnAnswered.AddDynamic(this, &AInteractableBase::HandleAnswered);
+            PopupWidgetInstance->OnPopupClosed.AddDynamic(this, &AInteractableBase::HandlePopupClosed);
+
+            PopupWidgetInstance->AddToViewport();
+            SetGlobalHUDVisibility(false);
+        }
+    }
+    
+    
+    APlayerController* PC = GetWorld()->GetFirstPlayerController();
+    AExhibitionCharacter* PlayerCharacter = Cast<AExhibitionCharacter>(OtherActor);
+
+    if (PC && PlayerCharacter)
+    {
+        PlayerCharacter->DisableInput(PC);
+        PlayerCharacter->GetCharacterMovement()->StopMovementImmediately();
+    }
+    if (PC && PopupWidgetInstance)
+    {
+        PC->bShowMouseCursor = true;
+        FInputModeUIOnly InputMode;
+        InputMode.SetWidgetToFocus(PopupWidgetInstance->TakeWidget());
+        InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+        PC->SetInputMode(InputMode);
+    }
+    if (PlayerCharacter)
+    {
+        PlayerCharacter->StartCameraLerpToPopup();
+    }
+}
+
+void AInteractableBase::OnOverlapEnd(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
+{
+    if (LogoComponent)
+    {
+        LogoComponent->SetHiddenInGame(false, true);  // SHOW logo again when leaving
+    }
+
+    if (FloatingTextWidget)
+    {
+        FloatingTextWidget->SetVisibility(true);
+    }
+    if (PopupWidgetInstance)
+    {
+        PopupWidgetInstance->RemoveFromParent();
+        PopupWidgetInstance = nullptr;
+    }
+    SetGlobalHUDVisibility(true);
+
+    
+    APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+
+    // Tablet-style input in editor (mouse behaves like touch, no cursor)
+    PC->bEnableTouchEvents = true;
+    PC->bEnableClickEvents = true;
+    PC->bShowMouseCursor   = false;
+
+}
+void AInteractableBase::ApplyVisitedVisual(bool bVisited)
+{
+    if (!LogoComponent) return;
+
+    if (bVisited && VisitedLogo)
+    {
+        LogoComponent->SetSprite(VisitedLogo);
+    }
+    else if (UnvisitedLogo)
+    {
+        LogoComponent->SetSprite(UnvisitedLogo);
+    }
+}
+// cpp
+void AInteractableBase::HandleAnswered(bool bCorrect)
+{
+    const FName Id = StationId.IsNone() ? FName(*GetName()) : StationId;
+    if (auto* GI = GetWorld()->GetGameInstance<UExhibitionGameInstance>())
+        GI->MarkAnswered(Id, bCorrect);
+}
+void AInteractableBase::SetGlobalHUDVisibility(bool bVisible)
+{
+    if (!GetWorld()) return;
+    TArray<UUserWidget*> Found;
+    UWidgetBlueprintLibrary::GetAllWidgetsOfClass(GetWorld(), Found, UUIBase::StaticClass(), false);
+    for (UUserWidget* W : Found)
+    {
+        W->SetVisibility(bVisible ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+    }
+}
+
+void AInteractableBase::HandlePopupClosed()
+{
+    SetGlobalHUDVisibility(true);                 // show HUD back
+    if (LogoComponent) LogoComponent->SetHiddenInGame(false, true);
+    PopupWidgetInstance = nullptr;
+}
+
+********************************************************************************
+Class_name: UIBase
+header:
+#pragma once
+#include "Blueprint/UserWidget.h"
+#include "Components/TextBlock.h"
+#include "UIBase.generated.h"
+
+class UButton;
+
+UCLASS()
+class EXHIBITION_API UUIBase : public UUserWidget
+{
+	GENERATED_BODY()
+public:
+	/** Can be called from BP or code */
+	UFUNCTION(BlueprintCallable, Category="UI")
+	void ResetSession();
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Layout")
+	FVector2D BoundsCenter = FVector2D::ZeroVector;   // center of your play area (0,0)
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Layout")
+	FVector2D BoundsExtent = FVector2D(2500.f, 2500.f); // half-size => 5000 x 5000
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Layout")
+	float MinDistance = 300.f; // minimum spacing between stations (uu)
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Layout")
+	int32 MaxPlacementAttempts = 20000; // safety cap
+
+
+protected:
+	UPROPERTY(meta=(BindWidget))
+	UButton* ResetButton = nullptr;
+	UPROPERTY(meta=(BindWidget)) UTextBlock* RemainingText = nullptr;
+	UPROPERTY(meta=(BindWidget)) UTextBlock* CorrectText   = nullptr;
+	
+	UFUNCTION() void RefreshStats();
+
+	virtual void NativeConstruct() override;
+	
+	
+
+	UFUNCTION()
+	void OnResetClicked();
+};
+
+cpp:
+#include "UIBase.h"
+#include "Components/Button.h"
+#include "EngineUtils.h"
+#include "Kismet/GameplayStatics.h"
+#include "ExhibitionGameInstance.h"
+#include "InteractableBase.h"
+
+void UUIBase::NativeConstruct()
+{
+	Super::NativeConstruct();
+
+	if (ResetButton)
+	{
+		ResetButton->OnClicked.AddDynamic(this, &UUIBase::OnResetClicked);
+	}
+	if (auto* GI = Cast<UExhibitionGameInstance>(UGameplayStatics::GetGameInstance(this)))
+	{
+		GI->OnSessionStatsChanged.AddDynamic(this, &UUIBase::RefreshStats);
+	}
+	RefreshStats();
+}
+
+void UUIBase::OnResetClicked()
+{
+	// Only reset session state/visuals — no repositioning
+	ResetSession();
+}
+
+void UUIBase::ResetSession()
+{
+	if (auto* GI = Cast<UExhibitionGameInstance>(UGameplayStatics::GetGameInstance(this)))
+	{
+		GI->ResetVisited();
+	}
+
+	// Immediately refresh all station visuals
+	if (UWorld* World = GetWorld())
+	{
+		for (TActorIterator<AInteractableBase> It(World); It; ++It)
+		{
+			It->ApplyVisitedVisual(false);
+		}
+	}
+}
+
+// UUIBase.cpp
+#define LOCTEXT_NAMESPACE "UIBase"
+
+void UUIBase::RefreshStats()
+{
+	if (auto* GI = Cast<UExhibitionGameInstance>(UGameplayStatics::GetGameInstance(this)))
+	{
+		const int32 Remaining = GI->GetRemainingCount();
+		const int32 Correct   = GI->GetCorrectCount();
+
+		if (RemainingText)
+		{
+			RemainingText->SetText(
+				FText::Format(LOCTEXT("RemainingFmt", "Left to visit: {0}"),
+							  FText::AsNumber(Remaining)));
+		}
+		if (CorrectText)
+		{
+			CorrectText->SetText(
+				FText::Format(LOCTEXT("CorrectFmt", "Correctly answered: {0}"),
+							  FText::AsNumber(Correct)));
+		}
+	}
+}
+
+#undef LOCTEXT_NAMESPACE
+
+
+********************************************************************************

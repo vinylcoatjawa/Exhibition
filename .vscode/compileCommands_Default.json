@@ -1,0 +1,138 @@
+[
+	{
+		"file": "F:\\Unreal5\\Projects\\Exhibition\\Source\\Exhibition\\Exhibition.Build.cs",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"@F:\\Unreal5\\Projects\\Exhibition\\.vscode\\compileCommands_Default\\Exhibition.1.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.3\\Engine\\Source"
+	},
+	{
+		"file": "F:\\Unreal5\\Projects\\Exhibition\\Source\\Exhibition\\Exhibition.cpp",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"@F:\\Unreal5\\Projects\\Exhibition\\.vscode\\compileCommands_Default\\Exhibition.1.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.3\\Engine\\Source"
+	},
+	{
+		"file": "F:\\Unreal5\\Projects\\Exhibition\\Source\\Exhibition\\Exhibition.h",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"@F:\\Unreal5\\Projects\\Exhibition\\.vscode\\compileCommands_Default\\Exhibition.1.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.3\\Engine\\Source"
+	},
+	{
+		"file": "F:\\Unreal5\\Projects\\Exhibition\\Source\\Exhibition\\ExhibitionCharacter.cpp",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"@F:\\Unreal5\\Projects\\Exhibition\\.vscode\\compileCommands_Default\\Exhibition.1.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.3\\Engine\\Source"
+	},
+	{
+		"file": "F:\\Unreal5\\Projects\\Exhibition\\Source\\Exhibition\\ExhibitionCharacter.h",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"@F:\\Unreal5\\Projects\\Exhibition\\.vscode\\compileCommands_Default\\Exhibition.1.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.3\\Engine\\Source"
+	},
+	{
+		"file": "F:\\Unreal5\\Projects\\Exhibition\\Source\\Exhibition\\ExhibitionGameInstance.cpp",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"@F:\\Unreal5\\Projects\\Exhibition\\.vscode\\compileCommands_Default\\Exhibition.1.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.3\\Engine\\Source"
+	},
+	{
+		"file": "F:\\Unreal5\\Projects\\Exhibition\\Source\\Exhibition\\ExhibitionGameInstance.h",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"@F:\\Unreal5\\Projects\\Exhibition\\.vscode\\compileCommands_Default\\Exhibition.1.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.3\\Engine\\Source"
+	},
+	{
+		"file": "F:\\Unreal5\\Projects\\Exhibition\\Source\\Exhibition\\ExhibitionGameMode.cpp",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"@F:\\Unreal5\\Projects\\Exhibition\\.vscode\\compileCommands_Default\\Exhibition.1.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.3\\Engine\\Source"
+	},
+	{
+		"file": "F:\\Unreal5\\Projects\\Exhibition\\Source\\Exhibition\\ExhibitionGameMode.h",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"@F:\\Unreal5\\Projects\\Exhibition\\.vscode\\compileCommands_Default\\Exhibition.1.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.3\\Engine\\Source"
+	},
+	{
+		"file": "F:\\Unreal5\\Projects\\Exhibition\\Source\\Exhibition\\FloatingTextWidgetBase.cpp",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"@F:\\Unreal5\\Projects\\Exhibition\\.vscode\\compileCommands_Default\\Exhibition.1.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.3\\Engine\\Source"
+	},
+	{
+		"file": "F:\\Unreal5\\Projects\\Exhibition\\Source\\Exhibition\\FloatingTextWidgetBase.h",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"@F:\\Unreal5\\Projects\\Exhibition\\.vscode\\compileCommands_Default\\Exhibition.1.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.3\\Engine\\Source"
+	},
+	{
+		"file": "F:\\Unreal5\\Projects\\Exhibition\\Source\\Exhibition\\InteractWidgetBase.cpp",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"@F:\\Unreal5\\Projects\\Exhibition\\.vscode\\compileCommands_Default\\Exhibition.1.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.3\\Engine\\Source"
+	},
+	{
+		"file": "F:\\Unreal5\\Projects\\Exhibition\\Source\\Exhibition\\InteractWidgetBase.h",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"@F:\\Unreal5\\Projects\\Exhibition\\.vscode\\compileCommands_Default\\Exhibition.1.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.3\\Engine\\Source"
+	},
+	{
+		"file": "F:\\Unreal5\\Projects\\Exhibition\\Source\\Exhibition\\InteractableBase.cpp",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"@F:\\Unreal5\\Projects\\Exhibition\\.vscode\\compileCommands_Default\\Exhibition.1.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.3\\Engine\\Source"
+	},
+	{
+		"file": "F:\\Unreal5\\Projects\\Exhibition\\Source\\Exhibition\\InteractableBase.h",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"@F:\\Unreal5\\Projects\\Exhibition\\.vscode\\compileCommands_Default\\Exhibition.1.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.3\\Engine\\Source"
+	},
+	{
+		"file": "F:\\Unreal5\\Projects\\Exhibition\\Source\\Exhibition\\UIBase.cpp",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"@F:\\Unreal5\\Projects\\Exhibition\\.vscode\\compileCommands_Default\\Exhibition.1.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.3\\Engine\\Source"
+	},
+	{
+		"file": "F:\\Unreal5\\Projects\\Exhibition\\Source\\Exhibition\\UIBase.h",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"@F:\\Unreal5\\Projects\\Exhibition\\.vscode\\compileCommands_Default\\Exhibition.1.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.3\\Engine\\Source"
+	}
+]
